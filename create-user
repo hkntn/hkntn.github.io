@@ -1,0 +1,17 @@
+USERNAME="hakan"
+PUBLIC_KEY="ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCXeA0jlAmSSycNMslY69I5xTCTdcN7WvvMC5C12gJVABf8/4oz3K9PXRokV+zk/MQ8jkzMsTe7nVQV7YvPzgx3ewYEu5Ib/R8kKf2tBrafPdOlsXrrMGtkdKO5ZbUqAmFRfbYYZ7BNXiSSqQOagdnl5Q8XO85st4/hXeQpjcE4ciWm5W6gawP6qo70ciMpD47ry6ACTGbpnKXOJAv1eQ6Xhy8k+l9dxYqnt0pOtYj/oWhQui6Uin/YpYEqg5zAQuCjtJqyYEnYWyKtrbQgHODxtzAe5RGlyzg0qQ5UA9MVqjHpfIczaqlxTe/7lMXL7MbMQJWIRDKrNtdPA5DXlnjCdN7xDag9mRWzYTHU7MwK3N08awfek3aTEmE5G56/6c4vNDxeuQtTinKpoD8DTjunv4lUFiZPeR8MKrZhKaIuf2zfPBeDarse6eOZxjgPr7MCLNmwscJZHeQ8R68j0D8LeIR5d83uHXwvb6+RfabnxxQ9iLQTMGZsvNDXbocpxqvZWODiEhfadpP8SZVw2GeWcX9eYm2KyZSgXHL6qqt3NrGtYyZ9Rpho46Lqh6lOo0hDPMQLFdYUrFTrZUlN9KRAVmM7d2TQwGoAg89LTZueI4PY5DYWlYF+0D1QJQFZBkUsdRtTyr5ureIplQwxbE/6GqcYVXKIv4bKSt/ZeycVjw=="
+PASSWORD=$(openssl rand -base64 32)
+
+if id "$USERNAME" &>/dev/null; then
+  echo "User '$USERNAME' already exists. No changes made."
+else
+  sudo useradd -m -s /bin/bash -G sudo "$USERNAME"
+  echo "$USERNAME:$PASSWORD" | sudo chpasswd
+  echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" | sudo tee /etc/sudoers.d/"$USERNAME"
+  sudo mkdir -p /home/"$USERNAME"/.ssh
+  echo "$PUBLIC_KEY" | sudo tee /home/"$USERNAME"/.ssh/authorized_keys
+  sudo chmod 700 /home/"$USERNAME"/.ssh
+  sudo chmod 600 /home/"$USERNAME"/.ssh/authorized_keys
+  sudo chown -R "$USERNAME":"$USERNAME" /home/"$USERNAME"/.ssh
+  echo "User '$USERNAME' created successfully."
+fi
